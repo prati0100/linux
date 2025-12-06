@@ -32,6 +32,7 @@
 #include <linux/sizes.h>
 #include <linux/vmstat.h>
 #include <linux/kexec_handover.h>
+#include <linux/liveupdate.h>
 #include <linux/hugetlb.h>
 #include "internal.h"
 #include "mm_init.h"
@@ -2681,6 +2682,11 @@ void __init __weak mem_init(void)
 void __init mm_core_init_early(void)
 {
 	kho_memory_init_early();
+	/*
+	 * Hugepages might be preserved from a liveupdate. Make sure FLBs are
+	 * initialized so hugetlb can query its state.
+	 */
+	liveupdate_init_early();
 
 	sparse_sections_init();
 	free_area_init();
