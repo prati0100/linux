@@ -69,6 +69,18 @@ static void hugetlb_flb_unpreserve(struct liveupdate_flb_op_args *args)
 
 static void hugetlb_flb_finish(struct liveupdate_flb_op_args *args)
 {
+	struct hstate *h;
+
+	spin_lock_irq(&hugetlb_lock);
+	/*
+	 * All files are finished, so no more live update pages to be added. The
+	 * count might be left over if some files or pages failed to restore.
+	 * Forget about them now.
+	 */
+	for_each_hstate(h)
+		h->nr_liveupdate_pages = 0;
+	spin_unlock_irq(&hugetlb_lock);
+
 	kho_restore_free(args->obj);
 }
 

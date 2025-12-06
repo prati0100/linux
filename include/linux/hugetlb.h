@@ -694,6 +694,8 @@ struct hstate {
 	unsigned int demote_order;
 	unsigned long mask;
 	unsigned long max_huge_pages;
+	/* Pages from live update that are not in the hstate yet. */
+	unsigned long nr_liveupdate_pages;
 	unsigned long nr_huge_pages;
 	unsigned long free_huge_pages;
 	unsigned long resv_huge_pages;
