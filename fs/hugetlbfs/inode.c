@@ -1514,6 +1514,15 @@ static struct file_system_type hugetlbfs_fs_type = {
 
 static struct vfsmount *hugetlbfs_vfsmount[HUGE_MAX_HSTATE];
 
+/* Whether inode is on one of the internal hugetlbfs mounts. */
+bool hugetlbfs_inode_is_internal(struct inode *inode)
+{
+	struct vfsmount *mnt = hugetlbfs_vfsmount[hstate_index(hstate_inode(inode))];
+
+	/* The internal mounts are optional for non-default hstates. */
+	return mnt && inode->i_sb == mnt->mnt_sb;
+}
+
 static int can_do_hugetlb_shm(void)
 {
 	kgid_t shm_group;

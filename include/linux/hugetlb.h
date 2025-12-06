@@ -552,6 +552,7 @@ static inline bool hugetlbfs_pmd_sharing_active(struct inode *inode)
 extern const struct vm_operations_struct hugetlb_vm_ops;
 struct file *hugetlb_file_setup(const char *name, size_t size, vma_flags_t acct,
 				int creat_flags, int page_size_log);
+bool hugetlbfs_inode_is_internal(struct inode *inode);
 
 static inline bool is_file_hugepages(const struct file *file)
 {
