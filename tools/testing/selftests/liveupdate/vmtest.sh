@@ -22,7 +22,7 @@ function get_arch_conf() {
 		KERNEL_IMAGE="Image"
 		KERNEL_CMDLINE="console=ttyAMA0"
 	elif [[ "$arch" == "x86" ]]; then
-		QEMU_CMD="qemu-system-x86_64"
+		QEMU_CMD="qemu-system-x86_64 -cpu max"
 		KERNEL_IMAGE="bzImage"
 		KERNEL_CMDLINE="console=ttyS0"
 	elif [[ "$arch" == "riscv" ]]; then
@@ -184,7 +184,7 @@ function run_qemu() {
 
 	echo "# Serial Log: $serial"
 	timeout 30s \
-	$qemu_cmd -m 1G -smp 2 -no-reboot -nographic -nodefaults \
+	$qemu_cmd -m 8G -smp 2 -no-reboot -nographic -nodefaults \
 		  -accel kvm -accel hvf -accel tcg \
 		  -serial file:"$serial" \
 		  -append "$cmdline" \
@@ -261,6 +261,11 @@ function main() {
 
 	local final_kernel="$build_dir/arch/$arch/boot/$KERNEL_IMAGE"
 	mkinitrd "$build_dir" "$final_kernel" "$test_name"
+
+	# This test needs 1G pages allocated on boot
+	if [[ "$test_name" == "luo_kexec_hugetlb" ]]; then
+		KERNEL_CMDLINE="$KERNEL_CMDLINE hugepagesz=1G hugepages=2"
+	fi
 
 	run_qemu "$QEMU_CMD" "$KERNEL_CMDLINE" "$final_kernel"
 	ktap_test_pass "$test_name succeeded"
